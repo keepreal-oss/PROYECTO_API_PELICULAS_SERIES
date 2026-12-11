@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 # Application definition
 
 INSTALLED_APPS = [
+    'drf_yasg',
     'peliculas_series',
     'rest_framework',
     'django.contrib.admin',
@@ -139,4 +140,7 @@ if config('DB_ENGINE', default='mysql') == 'mysql':
         'PORT': config('DB_PORT', default='3306'),
         'OPTIONS': {'charset': 'utf8mb4', 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"},
     }}
-REST_FRAMEWORK = {'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny']}
+REST_FRAMEWORK = {'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'], 'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication', 'rest_framework.authentication.BasicAuthentication']}
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'web:pelicula_lista'
+LOGOUT_REDIRECT_URL = 'bienvenida'
