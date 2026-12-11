@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 # Application definition
 
 INSTALLED_APPS = [
+    'drf_yasg',
     'peliculas_series',
     'rest_framework',
     'django.contrib.admin',
