@@ -1,4 +1,6 @@
 from django.test import override_settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from rest_framework.test import APITestCase
 from . import models
 
@@ -52,6 +54,12 @@ class CatalogoTests(APITestCase):
 
 
 class WebCrudTests(CatalogoTests):
+    def setUp(self):
+        super().setUp()
+        usuario = get_user_model().objects.create_user(username='pruebas', password='clave-segura')
+        usuario.user_permissions.set(Permission.objects.filter(content_type__app_label='peliculas_series'))
+        self.client.force_login(usuario)
+
     def test_crud_web_ocho_entidades(self):
         contenido = dict(titulo='Contenido web', anio=2024, pais=self.pais.pk, director=self.director.pk, generos=[self.genero.pk])
         casos = [('pais', models.Pais, {'nombre':'Perú'}), ('genero', models.Genero, {'nombre':'Acción'}),
@@ -80,6 +88,20 @@ class WebCrudTests(CatalogoTests):
                 self.assertTrue(modelo.objects.filter(pk=obj.pk).exists())
                 self.assertRedirects(self.client.post(detalle+'eliminar/'),lista)
                 self.assertFalse(modelo.objects.filter(pk=obj.pk).exists())
+
+    def test_login_permisos_y_documentacion(self):
+        from django.test import Client
+        anonimo = Client()
+        respuesta = anonimo.get('/gestion/pelicula/')
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn('/login/', respuesta.url)
+        sin_permisos = get_user_model().objects.create_user(username='sinpermisos', password='clave-segura')
+        anonimo.force_login(sin_permisos)
+        self.assertEqual(anonimo.get('/gestion/pelicula/').status_code, 403)
+        self.assertEqual(self.client.get('/swagger/').status_code, 200)
+        self.assertEqual(self.client.get('/redoc/').status_code, 200)
+        self.assertEqual(self.client.get('/login/').status_code, 200)
+        self.assertEqual(self.client.post('/logout/').status_code, 302)
 
     def test_validacion_proteccion_y_csrf_web(self):
         self.assertEqual(self.client.post('/gestion/temporada/nuevo/',{'serie':self.serie.pk,'numero':1}).status_code,200)
