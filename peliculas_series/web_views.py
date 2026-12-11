@@ -1,10 +1,19 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse
 from django.db.models.deletion import ProtectedError
 from . import models, forms
 
 
-class NavegacionMixin:
+class NavegacionMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    def get_permission_required(self):
+        name = self.__class__.__name__.lower()
+        if 'create' in name: action = 'add'
+        elif 'update' in name: action = 'change'
+        elif 'delete' in name: action = 'delete'
+        else: action = 'view'
+        return (f'{self.model._meta.app_label}.{action}_{self.model._meta.model_name}',)
+
     recurso = ''
 
     def get_context_data(self, **kwargs):

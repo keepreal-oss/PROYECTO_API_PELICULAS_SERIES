@@ -73,3 +73,8 @@ Las pruebas cubren todos los recursos y métodos, persistencia tras PATCH, borra
 - GitHub: conservar historial y revisar la propuesta antes de fusionarla.
 
 
+
+
+## Evaluación 4
+
+Login de sesiones en /login/ y logout protegido por POST en /logout/. Las vistas CRUD exigen autenticación y permisos Django view/add/change/delete por modelo. Admin disponible en /admin/ para crear usuarios, grupos y asignar permisos. Documentación API en /swagger/ y /redoc/ mediante drf-yasg. Crear superusuario con python manage.py createsuperuser y configurar grupo con permisos del catálogo.
